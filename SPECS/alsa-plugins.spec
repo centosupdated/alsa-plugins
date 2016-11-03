@@ -5,8 +5,8 @@
 %endif
 
 Name:           alsa-plugins
-Version:        1.0.27
-Release:        3%{?dist}
+Version:        1.1.1
+Release:        1%{?dist}
 Summary:        The Advanced Linux Sound Architecture (ALSA) Plugins
 # All packages are LGPLv2+ with the exception of samplerate which is GPLv2+
 # pph plugin is BSD-like licensed
@@ -266,6 +266,10 @@ rm -rf $RPM_BUILD_ROOT
 
 
 %changelog
+* Mon Jun  6 2016 Jaroslav Kysela <jkysela@redhat.com> - 1.1.1-1
+- Updated to 1.1.1
+- Resolves: rhbz#1112209
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 1.0.27-3
 - Mass rebuild 2014-01-24
 
@@ -303,7 +307,7 @@ rm -rf $RPM_BUILD_ROOT
 * Mon Feb 07 2011 Fedora Release Engineering <rel-eng@lists.fedoraproject.org> - 1.0.24-2
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_15_Mass_Rebuild
 
-* Thu Jan 28 2011 Jaroslav Kysela <jkysela@redhat.com> - 1.0.24-1
+* Fri Jan 28 2011 Jaroslav Kysela <jkysela@redhat.com> - 1.0.24-1
 - Updated to 1.0.24
 
 * Thu Jan 14 2010 Jaroslav Kysela <jkysela@redhat.com> - 1.0.22-1
