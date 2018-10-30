@@ -5,7 +5,7 @@
 %endif
 
 Name:           alsa-plugins
-Version:        1.1.1
+Version:        1.1.6
 Release:        1%{?dist}
 Summary:        The Advanced Linux Sound Architecture (ALSA) Plugins
 # All packages are LGPLv2+ with the exception of samplerate which is GPLv2+
@@ -14,18 +14,11 @@ License:        GPLv2+ and LGPLv2+ and BSD
 Group:          System Environment/Libraries
 URL:            http://www.alsa-project.org/
 Source0:        ftp://ftp.alsa-project.org/pub/plugins/%{name}-%{version}.tar.bz2
-%if 0%{?with_jack}
-Source1:        50-jack.conf
-%endif
-Source2:        50-pcm-oss.conf
-Source3:        10-speex.conf
-Source4:        10-samplerate.conf
-Source5:        50-upmix.conf
-Source6:        97-vdownmix.conf
-Source8:        50-arcamav.conf
-Source9:        98-maemo.conf
+Patch0:         alsa-plugins-1.1.6-post.patch
+Patch1:         alsa-plugins-1.1.6-speexdsp.patch
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
+BuildRequires:  autoconf automake libtool
 BuildRequires:  alsa-lib-devel
 
 %description
@@ -146,8 +139,11 @@ ALSA native applications can run over DSP Gateway and use DSP PCM task nodes.
 
 %prep
 %setup -q -n %{name}-%{version}%{?prever}
+%patch0 -p1 -b .post
+%patch1 -p1 -b .speexdsp
 
 %build
+autoreconf -vif
 %configure --disable-static \
            --with-speex=lib \
            --enable-maemo-plugin \
@@ -155,25 +151,13 @@ ALSA native applications can run over DSP Gateway and use DSP PCM task nodes.
 make %{?_smp_mflags}
 
 %install
-rm -rf $RPM_BUILD_ROOT
-make install DESTDIR=$RPM_BUILD_ROOT
+rm -rf %{buildroot}
+make install DESTDIR=%{buildroot}
 
-install -d ${RPM_BUILD_ROOT}%{_datadir}/alsa/alsa.conf.d
-%if 0%{?with_jack}
-install -m 644 %SOURCE1 ${RPM_BUILD_ROOT}%{_datadir}/alsa/alsa.conf.d
-%endif
-install -m 644 %SOURCE2 \
-               %SOURCE3 \
-               %SOURCE4 \
-               %SOURCE5 \
-               %SOURCE6 \
-               %SOURCE8 \
-               %SOURCE9 \
-               ${RPM_BUILD_ROOT}%{_datadir}/alsa/alsa.conf.d
-mv ${RPM_BUILD_ROOT}%{_datadir}/alsa/alsa.conf.d/99-pulseaudio-default.conf.example \
-	${RPM_BUILD_ROOT}%{_datadir}/alsa/alsa.conf.d/99-pulseaudio-default.conf
+mv %{buildroot}/etc/alsa/conf.d/99-pulseaudio-default.conf.example \
+        %{buildroot}/etc/alsa/conf.d/99-pulseaudio-default.conf
 
-find $RPM_BUILD_ROOT -name "*.la" -exec rm {} \;
+find %{buildroot} -name "*.la" -exec rm {} \;
 
 %clean
 rm -rf $RPM_BUILD_ROOT
@@ -186,34 +170,46 @@ rm -rf $RPM_BUILD_ROOT
 %files jack
 %defattr(-,root,root,-)
 %doc COPYING COPYING.GPL doc/README-jack
+%dir /etc/alsa/conf.d
+%config(noreplace) /etc/alsa/conf.d/50-jack.conf
 %dir %{_datadir}/alsa/alsa.conf.d
-%config(noreplace) %{_datadir}/alsa/alsa.conf.d/50-jack.conf
+%{_datadir}/alsa/alsa.conf.d/50-jack.conf
+%dir %{_libdir}/alsa-lib
 %{_libdir}/alsa-lib/libasound_module_pcm_jack.so
 %endif
 
 %files oss
 %defattr(-,root,root,-)
 %doc COPYING COPYING.GPL doc/README-pcm-oss
+%dir /etc/alsa/conf.d
+%config(noreplace) /etc/alsa/conf.d/50-oss.conf
 %dir %{_datadir}/alsa/alsa.conf.d
-%config(noreplace) %{_datadir}/alsa/alsa.conf.d/50-pcm-oss.conf
+%{_datadir}/alsa/alsa.conf.d/50-oss.conf
+%dir %{_libdir}/alsa-lib
 %{_libdir}/alsa-lib/libasound_module_ctl_oss.so
 %{_libdir}/alsa-lib/libasound_module_pcm_oss.so
 
 %files pulseaudio
 %defattr(-,root,root,-)
 %doc COPYING COPYING.GPL doc/README-pulse
+%dir %{_libdir}/alsa-lib
 %{_libdir}/alsa-lib/libasound_module_pcm_pulse.so
 %{_libdir}/alsa-lib/libasound_module_ctl_pulse.so
 %{_libdir}/alsa-lib/libasound_module_conf_pulse.so
+%dir /etc/alsa/conf.d
+%config(noreplace) /etc/alsa/conf.d/50-pulseaudio.conf
+%config(noreplace) /etc/alsa/conf.d/99-pulseaudio-default.conf
 %dir %{_datadir}/alsa/alsa.conf.d
-%config(noreplace) %{_datadir}/alsa/alsa.conf.d/50-pulseaudio.conf
-%config(noreplace) %{_datadir}/alsa/alsa.conf.d/99-pulseaudio-default.conf
+%{_datadir}/alsa/alsa.conf.d/50-pulseaudio.conf
 
 %files samplerate
 %defattr(-,root,root,-)
 %doc COPYING COPYING.GPL doc/samplerate.txt
+%dir /etc/alsa/conf.d
+%config(noreplace) /etc/alsa/conf.d/10-samplerate.conf
 %dir %{_datadir}/alsa/alsa.conf.d
-%config(noreplace) %{_datadir}/alsa/alsa.conf.d/10-samplerate.conf
+%{_datadir}/alsa/alsa.conf.d/10-samplerate.conf
+%dir %{_libdir}/alsa-lib
 %{_libdir}/alsa-lib/libasound_module_rate_samplerate.so
 %{_libdir}/alsa-lib/libasound_module_rate_samplerate_best.so
 %{_libdir}/alsa-lib/libasound_module_rate_samplerate_linear.so
@@ -223,34 +219,53 @@ rm -rf $RPM_BUILD_ROOT
 %files upmix
 %defattr(-,root,root,-)
 %doc COPYING COPYING.GPL doc/upmix.txt
+%dir /etc/alsa/conf.d
+%config(noreplace) /etc/alsa/conf.d/60-upmix.conf
 %dir %{_datadir}/alsa/alsa.conf.d
-%config(noreplace) %{_datadir}/alsa/alsa.conf.d/50-upmix.conf
+%{_datadir}/alsa/alsa.conf.d/60-upmix.conf
+%dir %{_libdir}/alsa-lib
 %{_libdir}/alsa-lib/libasound_module_pcm_upmix.so
 
 %files vdownmix
 %defattr(-,root,root,-)
 %doc COPYING COPYING.GPL doc/vdownmix.txt
+%dir /etc/alsa/conf.d
+%config(noreplace) /etc/alsa/conf.d/60-vdownmix.conf
 %dir %{_datadir}/alsa/alsa.conf.d
-%config(noreplace) %{_datadir}/alsa/alsa.conf.d/97-vdownmix.conf
+%{_datadir}/alsa/alsa.conf.d/60-vdownmix.conf
+%dir %{_libdir}/alsa-lib
 %{_libdir}/alsa-lib/libasound_module_pcm_vdownmix.so
 
 %files usbstream
 %defattr(-,root,root,-)
 %doc COPYING COPYING.GPL
+%dir /etc/alsa/conf.d
+%config(noreplace) /etc/alsa/conf.d/98-usb-stream.conf
+%dir %{_datadir}/alsa/alsa.conf.d
+%{_datadir}/alsa/alsa.conf.d/98-usb-stream.conf
+%dir %{_libdir}/alsa-lib
 %{_libdir}/alsa-lib/libasound_module_pcm_usb_stream.so
 
 %files arcamav
 %defattr(-,root,root,-)
 %doc COPYING COPYING.GPL doc/README-arcam-av
+%dir /etc/alsa/conf.d
+%config(noreplace) /etc/alsa/conf.d/50-arcam-av-ctl.conf
 %dir %{_datadir}/alsa/alsa.conf.d
-%config(noreplace) %{_datadir}/alsa/alsa.conf.d/50-arcamav.conf
+%{_datadir}/alsa/alsa.conf.d/50-arcam-av-ctl.conf
+%dir %{_libdir}/alsa-lib
 %{_libdir}/alsa-lib/libasound_module_ctl_arcam_av.so
 
 %files speex
 %defattr(-,root,root,-)
 %doc COPYING COPYING.GPL doc/speexdsp.txt doc/speexrate.txt
+%dir /etc/alsa/conf.d
+%config(noreplace) /etc/alsa/conf.d/10-speexrate.conf
+%config(noreplace) /etc/alsa/conf.d/60-speex.conf
 %dir %{_datadir}/alsa/alsa.conf.d
-%config(noreplace) %{_datadir}/alsa/alsa.conf.d/10-speex.conf
+%{_datadir}/alsa/alsa.conf.d/10-speexrate.conf
+%{_datadir}/alsa/alsa.conf.d/60-speex.conf
+%dir %{_libdir}/alsa-lib
 %{_libdir}/alsa-lib/libasound_module_pcm_speex.so
 %{_libdir}/alsa-lib/libasound_module_rate_speexrate.so
 %{_libdir}/alsa-lib/libasound_module_rate_speexrate_best.so
@@ -259,13 +274,20 @@ rm -rf $RPM_BUILD_ROOT
 %files maemo
 %defattr(-,root,root,-)
 %doc COPYING COPYING.GPL doc/README-maemo
+%dir /etc/alsa/conf.d
+%config(noreplace) /etc/alsa/conf.d/98-maemo.conf
 %dir %{_datadir}/alsa/alsa.conf.d
-%config(noreplace) %{_datadir}/alsa/alsa.conf.d/98-maemo.conf
+%{_datadir}/alsa/alsa.conf.d/98-maemo.conf
+%dir %{_libdir}/alsa-lib
 %{_libdir}/alsa-lib/libasound_module_ctl_dsp_ctl.so
 %{_libdir}/alsa-lib/libasound_module_pcm_alsa_dsp.so
 
 
 %changelog
+* Tue May 29 2018 Jaroslav Kysela <jkysela@redhat.com> - 1.1.6-1
+- Updated to 1.1.6
+- Resolves: rhbz#1578691
+
 * Mon Jun  6 2016 Jaroslav Kysela <jkysela@redhat.com> - 1.1.1-1
 - Updated to 1.1.1
 - Resolves: rhbz#1112209
