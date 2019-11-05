@@ -5,8 +5,8 @@
 %endif
 
 Name:           alsa-plugins
-Version:        1.1.6
-Release:        3%{?dist}
+Version:        1.1.9
+Release:        1%{?dist}
 Summary:        The Advanced Linux Sound Architecture (ALSA) Plugins
 # All packages are LGPLv2+ with the exception of samplerate which is GPLv2+
 # pph plugin is BSD-like licensed
@@ -14,7 +14,6 @@ License:        GPLv2+ and LGPLv2+ and BSD
 Group:          System Environment/Libraries
 URL:            http://www.alsa-project.org/
 Source0:        ftp://ftp.alsa-project.org/pub/plugins/%{name}-%{version}.tar.bz2
-Patch0:         plugin-config.patch
 
 BuildRequires:  autoconf automake libtool
 BuildRequires:  alsa-lib-devel
@@ -136,7 +135,6 @@ ALSA native applications can run over DSP Gateway and use DSP PCM task nodes.
 
 %prep
 %setup -q -n %{name}-%{version}%{?prever}
-%patch0 -p1 -b .plugin-config
 
 %build
 autoreconf -vif
@@ -267,6 +265,9 @@ find %{buildroot} -name "*.la" -exec rm {} \;
 
 
 %changelog
+* Wed May 22 2019 Jaroslav Kysela <perex@perex.cz> - 1.1.9-1
+- Updated to 1.1.9
+
 * Mon Apr 16 2018 Jaroslav Kysela <perex@perex.cz> - 1.1.6-3
 - /etc/alsa/conf.d contains symlinks to /usr/share/alsa/alsa.conf.d templates
 
