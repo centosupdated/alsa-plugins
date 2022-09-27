@@ -5,8 +5,8 @@
 %endif
 
 Name:           alsa-plugins
-Version:        1.2.2
-Release:        7%{?dist}
+Version:        1.2.7.1
+Release:        1%{?dist}
 Summary:        The Advanced Linux Sound Architecture (ALSA) Plugins
 # All packages are LGPLv2+ with the exception of samplerate which is GPLv2+
 # pph plugin is BSD-like licensed
@@ -257,6 +257,9 @@ find %{buildroot} -name "*.la" -exec rm {} \;
 
 
 %changelog
+* Sat Jul  9 2022 Jaroslav Kysela <perex@perex.cz> - 1.2.7.1-1
+- Updated to 1.2.7.1
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 1.2.2-7
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
